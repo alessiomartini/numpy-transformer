@@ -1,0 +1,3 @@
+step,train_bits_per_byte,val_bits_per_byte,seconds
+0,8.1004,8.0997,12
+100,3.5937,3.6046,278
