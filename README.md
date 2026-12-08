@@ -67,9 +67,16 @@ a speaker's name.
 
 ![attention](figures/attention.png)
 
-Column `q` shows where token `q` looks. The empty lower-left triangle is the causal mask. In
-layer 0, several heads look at the previous one or two tokens. Deeper heads pick out specific
-earlier tokens, such as the start of the line or the speaker's name.
+Column `q` shows where token `q` looks. The empty lower-left triangle is the causal mask.
+Two heads have a clear job (measured over 64 x 128 bytes, not only in this picture):
+
+- **Layer 0, head 1 looks two characters back.** On average 58% of its weight goes to
+  token `q-2`, 13% to `q-1` and 4% to `q` itself.
+- **Layer 1, head 3 looks at the first letter of the current word.** Every letter of
+  "neighbour" looks at its `n`, and every letter of "Baptista" looks at its `B`. That gives the
+  long horizontal rows. The keys that receive the most attention are capital letters.
+
+Most other heads are less clean.
 
 Generated samples at different temperatures are in [figures/samples.md](figures/samples.md).
 
