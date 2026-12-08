@@ -5,6 +5,8 @@ no autograd. Every layer has a hand-written forward **and backward** pass, check
 numerical derivatives. The trained model is then used as a **lossless text compressor**
 and compared with gzip, bz2 and xz.
 
+**How this was written.** The code was written mainly by Claude (Anthropic's AI coding assistant) under my supervision: I directed and reviewed every part; the explain-back questions in `ROADMAP.md` track what I can explain without looking.
+
 The goal is understanding, not performance. The code favours clarity over speed: heads and
 layers are separate objects with named matrices, and the notation follows the
 [3Blue1Brown series on transformers](https://www.3blue1brown.com/topics/neural-networks):
