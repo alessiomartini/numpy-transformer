@@ -8,9 +8,13 @@
 - [x] Main model trained (~0.87M parameters)
 - [x] Arithmetic-coding compressor with exact round trip
 - [x] Figures (loss, compression, attention, surprise) and samples
+- [x] Rank (unary) coder, Alessio's idea, compared with arithmetic coding
+- [x] README with results and file descriptions
 - [ ] Alessio answers the explain-back questions (positions, 1/sqrt(d_head), mask, dL/dV_i, cross-entropy vs entropy)
 
 ## Ideas
+- [ ] Port the model to PyTorch and check that autograd gives the same gradients as the hand-written backward
+- [ ] Huffman code on the ranks (instead of unary), to see how close rank coding gets to arithmetic
 - [ ] KV cache, so that decoding and generation do not recompute the whole context
 - [ ] Sliding-window compression (every byte sees a full context) instead of independent blocks
 - [ ] Larger model / longer training and a scaling plot (bits/byte vs parameters)
@@ -29,4 +33,4 @@
   must run on the same model, numpy build and CPU (bit-identical floats needed).
 
 ## Log
-- 2026-12-08: project started; model, tests, training, compressor and figures
+- 2026-12-08: main model trained (2000 steps, 100 min): 2.34 bits/byte vs bz2 2.64; rank coder 3.72

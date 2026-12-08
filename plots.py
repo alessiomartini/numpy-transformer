@@ -48,23 +48,22 @@ def loss_curve(val_bytes):
 
 def compression_bars(model, val_bytes):
     model_bpb = surprisal_bits(model, val_bytes).mean()
-    model_size = MODEL_FILE.stat().st_size
     items = [("unigram entropy\n(no context)", unigram_entropy_bpb(val_bytes))]
     items += list(classic_bpb(val_bytes).items())
     arith = 8 * len(compress(model, val_bytes)) / len(val_bytes)
     rank = 8 * len(compress(model, val_bytes, "rank")) / len(val_bytes)
-    items += [("transformer\n+ arithmetic", arith), ("transformer\n+ rank code", rank),
-              ("arithmetic\n+ model file", arith + 8 * model_size / len(val_bytes))]
+    items += [("transformer\n+ arithmetic", arith), ("transformer\n+ rank code", rank)]
     names, values = zip(*items)
-    colors = [GREY] * 4 + [BLUE, ORANGE, BLUE]
+    colors = [GREY] * 4 + [BLUE, ORANGE]
     fig, ax = plt.subplots(figsize=(8.5, 4))
     bars = ax.bar(names, values, color=colors, width=0.6)
-    bars[-1].set_alpha(0.45)
     for b, v in zip(bars, values):
         ax.text(b.get_x() + b.get_width() / 2, v + 0.05, f"{v:.2f}", ha="center", color=INK, fontsize=9)
     ax.tick_params(axis="x", labelsize=8)
     ax.set_ylabel("bits per byte (lower is better)")
     ax.set_title(f"Compressing {len(val_bytes):,} bytes of unseen Shakespeare", color=INK, loc="left")
+    # Not drawn: adding the model file (3.5 MB) to the transformer's size gives
+    # ~255 bits/byte on this short text; the README discusses it.
     ax.grid(axis="x", visible=False)
     fig.tight_layout()
     fig.savefig(FIG / "compression.png", dpi=150)

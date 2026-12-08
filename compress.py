@@ -304,7 +304,10 @@ if __name__ == "__main__":
 
     # Round trip on a small piece (decoding needs one forward pass per byte position).
     piece = val[:8192]
-    t0 = time.perf_counter()
-    restored = decompress(model, compress(model, piece))
-    assert restored == piece, "round trip FAILED"
-    print(f"\nround trip on {len(piece):,} bytes: identical ({time.perf_counter() - t0:.0f} s)")
+    print()
+    for method in CODERS:
+        t0 = time.perf_counter()
+        restored = decompress(model, compress(model, piece, method), method)
+        assert restored == piece, f"{method} round trip FAILED"
+        print(f"{method} round trip on {len(piece):,} bytes: identical "
+              f"({time.perf_counter() - t0:.0f} s)")
