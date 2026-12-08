@@ -75,9 +75,10 @@ def test_round_trip():
     from compress import compress, decompress
     model = Transformer(TINY, seed=0)
     text = "To be, or not to be, that is the question.\n".encode() * 3
-    blob = compress(model, text)
-    assert decompress(model, blob) == text, "decompressed text differs"
-    print(f"compress round trip ok ({len(text)} -> {len(blob)} bytes, untrained model)")
+    for method in ("arithmetic", "rank"):
+        blob = compress(model, text, method)
+        assert decompress(model, blob, method) == text, f"{method}: decompressed text differs"
+        print(f"{method} round trip ok ({len(text)} -> {len(blob)} bytes, untrained model)")
 
 
 if __name__ == "__main__":

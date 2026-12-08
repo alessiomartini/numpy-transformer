@@ -10,7 +10,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import Rectangle
 
-from compress import MODEL_FILE, classic_bpb, surprisal_bits, unigram_entropy_bpb
+from compress import MODEL_FILE, classic_bpb, compress, surprisal_bits, unigram_entropy_bpb
 from transformer import Tokenizer, Transformer, load_text
 
 ROOT = Path(__file__).parent
@@ -51,15 +51,18 @@ def compression_bars(model, val_bytes):
     model_size = MODEL_FILE.stat().st_size
     items = [("unigram entropy\n(no context)", unigram_entropy_bpb(val_bytes))]
     items += list(classic_bpb(val_bytes).items())
-    items += [("transformer", model_bpb),
-              ("transformer\n+ model file", model_bpb + 8 * model_size / len(val_bytes))]
+    arith = 8 * len(compress(model, val_bytes)) / len(val_bytes)
+    rank = 8 * len(compress(model, val_bytes, "rank")) / len(val_bytes)
+    items += [("transformer\n+ arithmetic", arith), ("transformer\n+ rank code", rank),
+              ("arithmetic\n+ model file", arith + 8 * model_size / len(val_bytes))]
     names, values = zip(*items)
-    colors = [GREY] * 4 + [BLUE, BLUE]
-    fig, ax = plt.subplots(figsize=(7, 4))
+    colors = [GREY] * 4 + [BLUE, ORANGE, BLUE]
+    fig, ax = plt.subplots(figsize=(8.5, 4))
     bars = ax.bar(names, values, color=colors, width=0.6)
     bars[-1].set_alpha(0.45)
     for b, v in zip(bars, values):
         ax.text(b.get_x() + b.get_width() / 2, v + 0.05, f"{v:.2f}", ha="center", color=INK, fontsize=9)
+    ax.tick_params(axis="x", labelsize=8)
     ax.set_ylabel("bits per byte (lower is better)")
     ax.set_title(f"Compressing {len(val_bytes):,} bytes of unseen Shakespeare", color=INK, loc="left")
     ax.grid(axis="x", visible=False)

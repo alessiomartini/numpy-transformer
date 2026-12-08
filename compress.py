@@ -198,13 +198,57 @@ class ArithmeticDecoder:
 
 
 # ---------------------------------------------------------------------------
+# Rank coding (Alessio's idea; Shannon's 1951 "guessing" experiment)
+# ---------------------------------------------------------------------------
+# Sort the 256 bytes from most to least probable; the true byte has rank r (0 = the model's
+# first guess). Write r ones and a zero: rank 0 -> "0", rank 1 -> "10", rank 2 -> "110", ...
+# Prefix-free: the decoder counts ones until it meets a zero.
+# Cost: r + 1 bits, at least 1 bit per byte even when the model is sure (arithmetic coding
+# can go below 1 bit). Still needs the length header: the last byte of the file is padded
+# with zero bits, and every "0" would otherwise decode as one more "most probable" byte.
+
+def ranking(cum: np.ndarray) -> np.ndarray:
+    """Bytes ordered from most to least probable. Ties keep byte order (stable sort), so
+    the encoder and the decoder always build the very same list."""
+    return np.argsort(-np.diff(cum), kind="stable")
+
+
+class RankEncoder:
+    def __init__(self):
+        self.bits = []
+
+    def encode(self, cum: np.ndarray, symbol: int):
+        rank = int(np.nonzero(ranking(cum) == symbol)[0][0])
+        self.bits.extend([1] * rank + [0])
+
+    def finish(self) -> list[int]:
+        return self.bits
+
+
+class RankDecoder:
+    def __init__(self, bits: np.ndarray):
+        self.bits, self.pos = bits, 0
+
+    def decode(self, cum: np.ndarray) -> int:
+        rank = 0
+        while self.bits[self.pos] == 1:                 # count the ones...
+            rank += 1
+            self.pos += 1
+        self.pos += 1                                   # ...and skip the closing zero
+        return int(ranking(cum)[rank])
+
+
+# ---------------------------------------------------------------------------
 # Compress / decompress
 # ---------------------------------------------------------------------------
 
-def compress(model: Transformer, data: bytes) -> bytes:
-    """Format: 4 bytes original length, then the arithmetic-coded bits."""
+CODERS = {"arithmetic": (ArithmeticEncoder, ArithmeticDecoder), "rank": (RankEncoder, RankDecoder)}
+
+
+def compress(model: Transformer, data: bytes, method: str = "arithmetic") -> bytes:
+    """Format: 4 bytes original length, then the coded bits (method = "arithmetic" or "rank")."""
     blocks = to_blocks(data, model.cfg.context)
-    enc = ArithmeticEncoder()
+    enc = CODERS[method][0]()
     for g in range(0, len(blocks), GROUP):
         group = blocks[g:g + GROUP]
         cum = cumulative_freqs(model, model_inputs(group))     # all positions at once
@@ -216,9 +260,9 @@ def compress(model: Transformer, data: bytes) -> bytes:
     return struct.pack(">I", len(data)) + np.packbits(bits).tobytes()
 
 
-def decompress(model: Transformer, blob: bytes) -> bytes:
+def decompress(model: Transformer, blob: bytes, method: str = "arithmetic") -> bytes:
     (length,) = struct.unpack(">I", blob[:4])
-    dec = ArithmeticDecoder(np.unpackbits(np.frombuffer(blob[4:], dtype=np.uint8)))
+    dec = CODERS[method][1](np.unpackbits(np.frombuffer(blob[4:], dtype=np.uint8)))
     T = model.cfg.context
     n_groups = len(to_blocks(b"\0" * length, T)) // GROUP if length else 0
     out = []
@@ -242,6 +286,7 @@ if __name__ == "__main__":
     t0 = time.perf_counter()
     blob = compress(model, val)
     t_enc = time.perf_counter() - t0
+    blob_rank = compress(model, val, "rank")
     entropy = surprisal_bits(model, val).mean()
 
     print(f"validation text: {len(val):,} bytes (never seen in training)\n")
@@ -252,7 +297,9 @@ if __name__ == "__main__":
     print(f"{'model cross-entropy':<30} {entropy:9.3f}")
     print(f"{'model + arithmetic coder':<30} {8 * len(blob) / len(val):9.3f}"
           f"   ({len(blob):,} bytes, {t_enc:.0f} s)")
-    print(f"{'  + model file size':<30} {8 * (len(blob) + model_bytes) / len(val):9.3f}"
+    print(f"{'model + rank coder':<30} {8 * len(blob_rank) / len(val):9.3f}"
+          f"   ({len(blob_rank):,} bytes)")
+    print(f"{'arithmetic + model file size':<30} {8 * (len(blob) + model_bytes) / len(val):9.3f}"
           f"   (model {model_bytes:,} bytes)")
 
     # Round trip on a small piece (decoding needs one forward pass per byte position).
