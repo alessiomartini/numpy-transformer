@@ -8,7 +8,7 @@ than gzip, bz2 and xz?
 > bz2, the best classic compressor. Turned into a real file by an arithmetic coder, it is lossless
 > (exact round trip). The catch: the decompressor needs the 3.5 MB model.
 
-**How this was written.** The code was written mainly by Claude (Anthropic's AI coding assistant) under my supervision: I directed and reviewed every part; the explain-back questions in `ROADMAP.md` track what I can explain without looking.
+**How this was written.** The code was written in collaboration with Claude (Anthropic's AI coding assistant).
 
 ## Intuition
 
