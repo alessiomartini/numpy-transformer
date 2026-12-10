@@ -1,4 +1,4 @@
-"""Self-checks. Run:  python test_transformer.py
+"""Self-checks. Run:  python -m pytest tests  (or python -m tests.test_transformer)
 
 1. Gradient check: every gradient computed by backward() is compared with a numerical
    derivative (L(w + eps) - L(w - eps)) / (2 eps). If the hand-written backprop has a bug,
@@ -9,7 +9,7 @@
 """
 import numpy as np
 
-from transformer import TINY, Adam, Transformer
+from src.transformer import TINY, Adam, Transformer
 
 
 def random_batch(cfg, B=3, seed=1):
@@ -72,7 +72,7 @@ def test_causal():
 
 
 def test_round_trip():
-    from compress import compress, decompress
+    from src.compress import compress, decompress
     model = Transformer(TINY, seed=0)
     text = "To be, or not to be, that is the question.\n".encode() * 3
     for method in ("arithmetic", "rank"):

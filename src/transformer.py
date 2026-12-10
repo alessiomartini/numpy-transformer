@@ -1,5 +1,16 @@
 """A GPT-style (decoder-only) transformer written from scratch in numpy.
 
+Intuition
+---------
+The model reads bytes and outputs, at every position, a probability for each possible next byte.
+Each byte starts as a vector (its embedding, plus a vector for its position). Then each block
+refines all the vectors in two steps:
+* attention moves information *between* positions ("which earlier bytes matter for me?");
+* the MLP works on each position alone ("given what I now know, what features follow?").
+Neither step overwrites a vector: each one only *adds* a change DeltaE (the residual stream).
+At the end, every vector is turned into 256 scores (logits), one per byte.
+Training lowers the cross-entropy -log p(true next byte), which (measured in bits) is also the cost of compressing that byte.
+
 No autograd: every layer has a forward() that remembers what it needs (its "cache")
 and a backward() that receives dL/d(output), fills self.grads with dL/d(parameters)
 and returns dL/d(input). Chaining the backward() calls in reverse order IS backpropagation.
@@ -26,7 +37,7 @@ from pathlib import Path
 
 import numpy as np
 
-DATA_FILE = Path(__file__).parent / "data" / "tinyshakespeare.txt"
+DATA_FILE = Path(__file__).parent.parent / "data" / "tinyshakespeare.txt"
 
 
 # ---------------------------------------------------------------------------
@@ -55,7 +66,7 @@ class Tokenizer:
 def load_text(val_fraction: float = 0.1) -> tuple[bytes, bytes]:
     """Return (train, validation) bytes: the first 90% / the last 10% of the file."""
     if not DATA_FILE.exists():
-        raise SystemExit("dataset missing: run  python data/download.py")
+        raise SystemExit("dataset missing: run  python -m src.download")
     data = DATA_FILE.read_bytes()
     split = int(len(data) * (1 - val_fraction))
     return data[:split], data[split:]

@@ -10,7 +10,21 @@
 - [x] Figures (loss, compression, attention, surprise) and samples
 - [x] Rank (unary) coder, Alessio's idea, compared with arithmetic coding
 - [x] README with results and file descriptions
-- [ ] Alessio answers the explain-back questions (positions, 1/sqrt(d_head), mask, dL/dV_i, cross-entropy vs entropy)
+- [ ] Alessio answers the explain-back questions below
+
+## Quality pass (2026-12-10)
+- [x] Common layout `src/ tests/ docs/ figures/` (same as the other showcase repos), run with `python -m src.<module>`
+- [x] Intuition paragraph in `src/transformer.py`; README rewritten (question, short answer, intuition, method, results); notation and design choices in `docs/design.md`
+
+## Explain-back questions (for Alessio, answer without looking)
+- [ ] Why is a better next-byte predictor a better compressor? Where does -log2 p come from?
+- [ ] Why does the model need position vectors? What would attention compute without them?
+- [ ] Why divide the scores by sqrt(d_head)? What happens to the softmax and its gradient otherwise?
+- [ ] How does the causal mask work, and why does it also make decompression possible?
+- [ ] Derive dL/dV_i for one head, and explain the softmax backward line.
+- [ ] Why does the residual connection give dx = dy + backward(dy)? Why is that good for training?
+- [ ] Why is 2.34 bits/byte an upper bound on the entropy of Shakespeare and not the entropy itself?
+- [ ] Why does rank coding cost at least 1 bit per byte while arithmetic coding does not?
 
 ## Ideas
 - [ ] Port the model to PyTorch and check that autograd gives the same gradients as the hand-written backward
@@ -33,4 +47,5 @@
   must run on the same model, numpy build and CPU (bit-identical floats needed).
 
 ## Log
+- 2026-12-10: quality pass: code moved to `src/` and `tests/`, intuition in the module docstring, README rewritten around "predicting is compressing", `docs/design.md`, explain-back questions; tests and compression results unchanged
 - 2026-12-08: main model trained (2000 steps, 100 min): 2.34 bits/byte vs bz2 2.64; rank coder 3.72

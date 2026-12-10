@@ -17,7 +17,7 @@ shapes, on blocks where the not-yet-decoded bytes are zeros. Thanks to the causa
 zeros cannot influence the bytes already decoded. Known limit: the compressed file must be
 decoded with the same model, numpy build and CPU (floating-point results can differ across them).
 
-Usage:  python compress.py      (bits/byte table on the validation text + a round-trip check)
+Usage:  python -m src.compress      (bits/byte table on the validation text + a round-trip check)
 """
 import bz2
 import gzip
@@ -29,9 +29,9 @@ from pathlib import Path
 
 import numpy as np
 
-from transformer import Transformer, load_text, softmax
+from .transformer import Transformer, load_text, softmax
 
-MODEL_FILE = Path(__file__).parent / "checkpoints" / "main.npz"
+MODEL_FILE = Path(__file__).parent.parent / "checkpoints" / "main.npz"
 START = 10            # the start symbol ("\n") fed before the first byte of every block
 GROUP = 64            # blocks per forward pass (same for encoder and decoder)
 FREQ_BITS = 16        # probabilities are rounded to integers summing to <= 2**16

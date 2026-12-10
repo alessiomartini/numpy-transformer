@@ -1,8 +1,8 @@
 """Train the transformer on TinyShakespeare.
 
 Usage:
-    python train.py --tiny          # 1-layer toy model, under a minute: checks that it all runs
-    python train.py                 # main model (~0.85M parameters), about an hour on a laptop CPU
+    python -m src.train --tiny          # 1-layer toy model, under a minute: checks that it all runs
+    python -m src.train             # main model (~0.85M parameters), about an hour on a laptop CPU
 Writes checkpoints/<name>.npz (the model) and checkpoints/<name>_log.csv (the loss curve).
 """
 import argparse
@@ -12,9 +12,9 @@ from pathlib import Path
 
 import numpy as np
 
-from transformer import TINY, Adam, Config, Tokenizer, Transformer, load_text
+from .transformer import TINY, Adam, Config, Tokenizer, Transformer, load_text
 
-OUT_DIR = Path(__file__).parent / "checkpoints"
+OUT_DIR = Path(__file__).parent.parent / "checkpoints"
 
 
 def get_batch(data: np.ndarray, batch_size: int, T: int, rng):
