@@ -1,6 +1,6 @@
 """Make the figures for the README (saved in figures/). Needs a trained checkpoints/main.npz.
 
-Usage:  python plots.py
+Usage:  python -m src.plots
 """
 import csv
 import math
@@ -10,10 +10,10 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import Rectangle
 
-from compress import MODEL_FILE, classic_bpb, compress, surprisal_bits, unigram_entropy_bpb
-from transformer import Tokenizer, Transformer, load_text
+from .compress import MODEL_FILE, classic_bpb, compress, surprisal_bits, unigram_entropy_bpb
+from .transformer import Tokenizer, Transformer, load_text
 
-ROOT = Path(__file__).parent
+ROOT = Path(__file__).parent.parent
 FIG = ROOT / "figures"
 BLUE, ORANGE, GREY, INK, INK2 = "#257de0", "#f47230", "#9c9c9c", "#191919", "#666666"
 
